@@ -1,5 +1,44 @@
 # Release Notes
 
+## v3.3.1
+
+**Release Date:** 2026-11-30
+
+### Hooks Work in ES Module Projects
+
+Projects with `"type": "module"` in `package.json` no longer break foifi's hooks. The hooks and the sync helper now ship as `.cjs`, and upgrades update the hook commands in `settings.json` and remove the old `.js` files.
+
+**Bug Fixes**
+- **ES module projects**: the statusline, update check, reconfig check and dependency guard hooks failed on `require()` because Node loaded the installed `.js` hooks as ES modules. They now run as `.cjs`.
+
+**Improvements**
+- **Advisor docs**: the docs say `/advisor <model>` instead of naming Opus. The advisor must be stronger than Sonnet, because opus-planned executors run on Sonnet.
+
+**Affected files:**
+- `bin/install.js` (modified)
+- `bin/sync-agents.js` (removed)
+- `bin/sync-agents.cjs` (new)
+- `src/hooks/statusline.js` (removed)
+- `src/hooks/statusline.cjs` (new)
+- `src/hooks/check-updates.js` (removed)
+- `src/hooks/check-updates.cjs` (new)
+- `src/hooks/check-reconfig.js` (removed)
+- `src/hooks/check-reconfig.cjs` (new)
+- `src/hooks/dependency-guard.js` (removed)
+- `src/hooks/dependency-guard.cjs` (new)
+- `src/settings.json` (modified)
+- `.claude/settings.json` (modified)
+- `scripts/build-hooks.js` (modified)
+- `src/commands/5/eject.md` (modified)
+- `src/commands/5/synchronize-agents.md` (modified)
+- `src/commands/5/implement.md` (modified)
+- `src/commands/5/configure.md` (modified)
+- `AGENTS.md` (modified)
+- `docs/workflow-guide.md` (modified)
+- `test/` hook, update and verification scripts (modified)
+
+---
+
 ## v3.3.0
 
 **Release Date:** 2026-11-22

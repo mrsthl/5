@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# Test script for check-updates.js hook
+# Test script for check-updates.cjs hook
 # Usage: bash test/test-check-updates-hook.sh
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CHECK_UPDATES_SCRIPT="$PROJECT_ROOT/src/hooks/check-updates.js"
+CHECK_UPDATES_SCRIPT="$PROJECT_ROOT/src/hooks/check-updates.cjs"
 
-echo "Testing check-updates.js Hook"
+echo "Testing check-updates.cjs Hook"
 echo "=============================="
 echo ""
 
@@ -156,7 +156,7 @@ echo ""
 # Test 8: Statusline update indicator
 echo "Test 8: Statusline update indicator"
 echo "------------------------------------"
-STATUSLINE_SCRIPT="$PROJECT_ROOT/src/hooks/statusline.js"
+STATUSLINE_SCRIPT="$PROJECT_ROOT/src/hooks/statusline.cjs"
 TEST_DIR="/tmp/test-check-updates-8"
 rm -rf "$TEST_DIR"
 mkdir -p "$TEST_DIR/.5"

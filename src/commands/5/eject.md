@@ -23,7 +23,7 @@ Ejecting permanently removes the update system from this installation. After eje
 - The update infrastructure files are deleted
 - Version tracking (`.5/version.json`) is deleted
 - The update cache (`.5/.update-cache.json`) is deleted
-- Claude Code installs also remove the `check-updates.js` hook entry from `.claude/settings.json`
+- Claude Code installs also remove the `check-updates.cjs` hook entry from `.claude/settings.json`
 
 All other workflow files (commands, skills, hooks, templates) remain untouched.
 
@@ -46,10 +46,10 @@ Tell the user what ejecting means:
 > - `.5/.update-cache.json` (update cache)
 >
 > For Claude Code installs:
-> - `.claude/hooks/check-updates.js` (update check hook)
+> - `.claude/hooks/check-updates.cjs` (update check hook)
 > - `.claude/commands/5/update.md` (update command)
 > - `.claude/commands/5/eject.md` (this command)
-> - The `check-updates.js` hook entry in `.claude/settings.json`
+> - The `check-updates.cjs` hook entry in `.claude/settings.json`
 >
 > For Codex installs:
 > - `.codex/skills/5-update/` (update skill)
@@ -66,7 +66,7 @@ If the user declines, stop here.
 Run this command to delete the update-related files:
 
 ```bash
-rm -f .claude/hooks/check-updates.js .claude/commands/5/update.md .claude/commands/5/eject.md .5/version.json .5/.update-cache.json
+rm -f .claude/hooks/check-updates.cjs .claude/commands/5/update.md .claude/commands/5/eject.md .5/version.json .5/.update-cache.json
 ```
 
 For Codex installs, remove the runtime-appropriate files instead:
@@ -78,7 +78,7 @@ rm -f .5/version.json .5/.update-cache.json
 
 ## Step 4: Clean Up settings.json
 
-Claude Code installs only: read `.claude/settings.json`. Remove the hook entry from the `hooks.SessionStart` array where the command is `node .claude/hooks/check-updates.js`.
+Claude Code installs only: read `.claude/settings.json`. Remove the hook entry from the `hooks.SessionStart` array where the command is `node .claude/hooks/check-updates.cjs`.
 
 Codex installs do not use `.claude/settings.json` or Claude hooks for updates, so skip this step for Codex.
 
@@ -90,7 +90,7 @@ Specifically, find and remove the object in the `SessionStart` array that looks 
   "hooks": [
     {
       "type": "command",
-      "command": "node .claude/hooks/check-updates.js",
+      "command": "node .claude/hooks/check-updates.cjs",
       "timeout": 10
     }
   ]

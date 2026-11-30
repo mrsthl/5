@@ -17,12 +17,12 @@ const targets = [
     end: '// Get installed version from .5/version.json'
   },
   {
-    path: 'src/hooks/check-updates.js',
+    path: 'src/hooks/check-updates.cjs',
     start: 'function compareVersions',
     end: null
   },
   {
-    path: 'src/hooks/statusline.js',
+    path: 'src/hooks/statusline.cjs',
     start: 'function compareVersions',
     end: null
   }

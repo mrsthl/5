@@ -17,11 +17,11 @@ Synchronizes user-generated content (skills, commands, agents, rules) between th
 
 ## Step 1: Locate the Sync Script
 
-The script is `bin/sync-agents.js` in the workflow package. Find it by checking these paths in order:
+The script is `bin/sync-agents.cjs` in the workflow package. Find it by checking these paths in order:
 
-1. `./.claude/bin/sync-agents.js` (installed Claude Code runtime helper)
-2. `./bin/sync-agents.js` (development checkout / project root)
-3. `./node_modules/foifi/bin/sync-agents.js` (local npm install)
+1. `./.claude/bin/sync-agents.cjs` (installed Claude Code runtime helper)
+2. `./bin/sync-agents.cjs` (development checkout / project root)
+3. `./node_modules/foifi/bin/sync-agents.cjs` (local npm install)
 
 Read `.5/version.json` if available — its location confirms the project root.
 

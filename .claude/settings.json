@@ -1,6 +1,6 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "node src/hooks/statusline.js"
+    "command": "node src/hooks/statusline.cjs"
   }
 }

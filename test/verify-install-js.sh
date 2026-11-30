@@ -174,11 +174,11 @@ function verifyProjectInstructionsContract() {
     },
     {
       label: 'Codex rules go into the AGENTS.md foifi block, not unread files',
-      ok: fs.readFileSync('src/skills/configure-rules/SKILL.md', 'utf8').includes('## Codex: rules in AGENTS.md') && fs.readFileSync('bin/sync-agents.js', 'utf8').includes("path.join(root, 'AGENTS.md')") && !fs.readFileSync('bin/sync-agents.js', 'utf8').includes("'instructions.md'") && !fs.readFileSync('bin/install.js', 'utf8').includes('generateCodexInstructions') && agentsSkill.includes('5-sync:rules-start')
+      ok: fs.readFileSync('src/skills/configure-rules/SKILL.md', 'utf8').includes('## Codex: rules in AGENTS.md') && fs.readFileSync('bin/sync-agents.cjs', 'utf8').includes("path.join(root, 'AGENTS.md')") && !fs.readFileSync('bin/sync-agents.cjs', 'utf8').includes("'instructions.md'") && !fs.readFileSync('bin/install.js', 'utf8').includes('generateCodexInstructions') && agentsSkill.includes('5-sync:rules-start')
     },
     {
       label: 'Codex lists path-scoped rules as an index, not full text',
-      ok: fs.readFileSync('src/skills/configure-rules/SKILL.md', 'utf8').includes('.5/rules/{name}.md') && fs.readFileSync('bin/sync-agents.js', 'utf8').includes('read that rule file and follow it')
+      ok: fs.readFileSync('src/skills/configure-rules/SKILL.md', 'utf8').includes('.5/rules/{name}.md') && fs.readFileSync('bin/sync-agents.cjs', 'utf8').includes('read that rule file and follow it')
     },
     {
       label: 'configure-project-skills marks its skills, keeps one-liners in AGENTS.md, and never forks',
@@ -260,15 +260,15 @@ errors += compareLists(
 
 errors += compareLists(
   'Helper Binaries',
-  listEntries('bin', { filesOnly: true }).filter(file => file === 'sync-agents.js'),
+  listEntries('bin', { filesOnly: true }).filter(file => file === 'sync-agents.cjs'),
   [...(managed.binHelpers || [])].sort()
 );
 
 function verifySyncAgentsSkills() {
-  console.log('=== sync-agents.js Managed Skills ===');
+  console.log('=== sync-agents.cjs Managed Skills ===');
   console.log('');
 
-  const source = fs.readFileSync('bin/sync-agents.js', 'utf8');
+  const source = fs.readFileSync('bin/sync-agents.cjs', 'utf8');
   const match = source.match(/const WORKFLOW_MANAGED_SKILLS = new Set\(\[([\s\S]*?)\]\)/);
   const syncSkills = match ? [...match[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort() : [];
   const installSkills = [...(managed.skills || [])].sort();
@@ -279,7 +279,7 @@ function verifySyncAgentsSkills() {
     return 0;
   }
   console.log(`${RED}✗ WORKFLOW_MANAGED_SKILLS differs from install.js skills${NC}`);
-  console.log(`  sync-agents.js: ${syncSkills.join(', ') || '(none found)'}`);
+  console.log(`  sync-agents.cjs: ${syncSkills.join(', ') || '(none found)'}`);
   console.log(`  install.js:     ${installSkills.join(', ')}`);
   console.log('');
   return 1;

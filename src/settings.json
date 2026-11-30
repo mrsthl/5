@@ -1,7 +1,7 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "node .claude/hooks/statusline.js"
+    "command": "node .claude/hooks/statusline.cjs"
   },
   "hooks": {
     "SessionStart": [
@@ -10,7 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/check-updates.js",
+            "command": "node .claude/hooks/check-updates.cjs",
             "timeout": 10
           }
         ]
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/check-reconfig.js",
+            "command": "node .claude/hooks/check-reconfig.cjs",
             "timeout": 10
           }
         ]
@@ -31,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/dependency-guard.js",
+            "command": "node .claude/hooks/dependency-guard.cjs",
             "timeout": 10
           }
         ]

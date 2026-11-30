@@ -395,7 +395,13 @@ const LEGACY_REMOVED_FILES = [
   // Plans have no fixed shape; plan mode and $5-plan decide it
   'templates/workflow/PLAN.md',
   'templates/workflow/PLAN-COMPACT.md',
-  'templates/workflow/REVIEW-SUMMARY.md'
+  'templates/workflow/REVIEW-SUMMARY.md',
+  // Scripts run as CommonJS (.cjs) so a project's "type": "module" cannot break them
+  'hooks/statusline.js',
+  'hooks/check-updates.js',
+  'hooks/check-reconfig.js',
+  'hooks/dependency-guard.js',
+  'bin/sync-agents.js'
 ];
 
 // Get list of workflow-owned files/directories (not user-created)
@@ -434,10 +440,10 @@ function getWorkflowManagedFiles() {
 
     // Hooks: specific hook files
     hooks: [
-      'statusline.js',
-      'check-updates.js',
-      'check-reconfig.js',
-      'dependency-guard.js'
+      'statusline.cjs',
+      'check-updates.cjs',
+      'check-reconfig.cjs',
+      'dependency-guard.cjs'
     ],
 
     // References: lookup tables and schemas read on-demand by commands
@@ -447,7 +453,7 @@ function getWorkflowManagedFiles() {
 
     // Helper binaries: runtime scripts invoked by commands
     binHelpers: [
-      'sync-agents.js'
+      'sync-agents.cjs'
     ],
 
     // Templates: specific template files
@@ -1243,6 +1249,23 @@ function removeRetiredHooks(targetPath) {
   } catch (e) {}
 }
 
+// Point settings.json at the renamed .cjs hooks. Without this, mergeSettings() would add the
+// .cjs entries next to the old .js ones, and a statusLine the installer once wrote would keep
+// pointing at a deleted file. Run it before mergeSettings(). Claude Code only.
+const HOOK_SCRIPT_JS = /(\.claude\/hooks\/(?:statusline|check-updates|check-reconfig|dependency-guard))\.js\b/g;
+
+function renameHookCommandsToCjs(targetPath) {
+  const settingsFile = path.join(targetPath, 'settings.json');
+  if (!fs.existsSync(settingsFile)) return;
+  try {
+    const original = fs.readFileSync(settingsFile, 'utf8');
+    const updated = original.replace(HOOK_SCRIPT_JS, '$1.cjs');
+    if (updated === original) return;
+    fs.writeFileSync(settingsFile, updated);
+    log.info('Pointed settings.json at the .cjs hook scripts');
+  } catch (e) {}
+}
+
 // Delete the stale .5/.planning-active marker. It only existed to drive plan-guard.
 function removePlanningActiveMarker(dataDir) {
   try {
@@ -1329,6 +1352,9 @@ function performUpdate(targetPath, sourcePath, isGlobal, versionInfo) {
   // Clean up orphaned files from previous versions
   const dataDir = getDataPath(isGlobal);
   cleanupOrphanedFiles(targetPath, dataDir);
+
+  // Hooks moved from .js to .cjs; update their commands before the merge adds the new ones
+  renameHookCommandsToCjs(targetPath);
 
   // Merge settings (deep merge preserves user customizations)
   mergeSettings(targetPath, sourcePath);

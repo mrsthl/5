@@ -58,7 +58,7 @@ if grep -q "config-guard" .claude/settings.json; then
   exit 1
 fi
 echo "✓ config-guard hook not installed"
-if [ -f ".claude/bin/sync-agents.js" ]; then
+if [ -f ".claude/bin/sync-agents.cjs" ]; then
   echo "✓ Sync helper installed"
 else
   echo "✗ Sync helper missing"
@@ -85,7 +85,24 @@ echo "--------------------"
 mkdir -p .5/features/foo
 printf -- '---\nfeature: foo\n---\n# Plan\n' > .5/features/foo/plan.md
 printf 'node_modules/\n.5/features/\n' > .gitignore
+# Old installs ran the hooks as .js; an ES module project broke them
+echo '{"type":"module"}' > package.json
+for hook in statusline check-updates check-reconfig dependency-guard; do
+  mv ".claude/hooks/$hook.cjs" ".claude/hooks/$hook.js"
+done
+mv .claude/bin/sync-agents.cjs .claude/bin/sync-agents.js
+sed -i.bak 's/\.cjs"/.js"/g' .claude/settings.json && rm .claude/settings.json.bak
 node "$INSTALL_SCRIPT" --upgrade
+if ls .claude/hooks/*.js .claude/bin/*.js >/dev/null 2>&1 || grep -q 'hooks/[a-z-]*\.js"' .claude/settings.json; then
+  echo "✗ Old .js hook scripts left after upgrade"
+  exit 1
+fi
+if [ "$(grep -c 'hooks/[a-z-]*\.cjs"' .claude/settings.json)" = "4" ] && [ -f .claude/bin/sync-agents.cjs ]; then
+  echo "✓ Hook scripts and settings moved to .cjs"
+else
+  echo "✗ Hook scripts not moved to .cjs"
+  exit 1
+fi
 if grep -qx ".5/planning/" .gitignore; then
   echo "✓ .5/planning/ ignored like .5/features/ was"
 else
@@ -129,7 +146,7 @@ else
   exit 1
 fi
 MIGRATION_FLAG=$(ls -a .5 | grep '^\.migration-v' | head -1)
-STATUSLINE=$(echo "{\"workspace\":{\"current_dir\":\"$PWD\"}}" | node .claude/hooks/statusline.js)
+STATUSLINE=$(echo "{\"workspace\":{\"current_dir\":\"$PWD\"}}" | node .claude/hooks/statusline.cjs)
 if [ -n "$MIGRATION_FLAG" ] && echo "$STATUSLINE" | grep -q "/5:reconfigure"; then
   echo "✓ Statusline shows the reconfigure notice for $MIGRATION_FLAG"
 else
@@ -212,7 +229,7 @@ else
   echo "✗ Deep merge failed"
   exit 1
 fi
-if grep -q "my-statusline.sh" .claude/settings.json && ! grep -q "hooks/statusline.js" .claude/settings.json; then
+if grep -q "my-statusline.sh" .claude/settings.json && ! grep -q "hooks/statusline\." .claude/settings.json; then
   echo "✓ User statusLine kept"
 else
   echo "✗ User statusLine overwritten"
@@ -317,7 +334,7 @@ if [ -e ".codex/skills/5-commit" ] || [ -e ".codex/skills/generate-readme" ] || 
 else
   echo "✓ Removed skills not installed for Codex"
 fi
-if [ -f ".codex/bin/sync-agents.js" ]; then
+if [ -f ".codex/bin/sync-agents.cjs" ]; then
   echo "✓ Sync helper installed"
 else
   echo "✗ Sync helper missing"
@@ -420,7 +437,7 @@ if [ -d ".5" ]; then
 else
   echo "✓ .5/ directory removed"
 fi
-if [ -e ".codex/bin/sync-agents.js" ]; then
+if [ -e ".codex/bin/sync-agents.cjs" ]; then
   echo "✗ Sync helper should be removed on Codex uninstall"
   exit 1
 else

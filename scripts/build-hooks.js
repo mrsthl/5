@@ -22,9 +22,9 @@ if (!fs.existsSync(srcDir)) {
   process.exit(0);
 }
 
-// Get all .js files in hooks directory
+// Get all .cjs files in hooks directory
 const hookFiles = fs.readdirSync(srcDir)
-  .filter(file => file.endsWith('.js'));
+  .filter(file => file.endsWith('.cjs'));
 
 if (hookFiles.length === 0) {
   console.log('No hook files found');

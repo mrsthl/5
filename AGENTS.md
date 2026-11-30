@@ -19,7 +19,7 @@ Do not manually bump `package.json` version for workflow refactors unless the re
 ```text
 bin/
   install.js          installer, updater, Codex conversion, upgrade migrations
-  sync-agents.js      Claude/Codex user-content sync
+  sync-agents.cjs     Claude/Codex user-content sync
 src/
   commands/5/         workflow commands (both runtimes)
   codex-commands/     Codex-only commands, listed in `codexCommands` (e.g. plan.md; Claude Code uses plan mode)
@@ -44,8 +44,8 @@ Every feature must work for both Claude Code and Codex. The two runtimes share `
 | Review engine | Built-in `code-review` skill via the `Skill` tool when available, else the prose fallback in `review.md`; plus `security-review` for security-sensitive diffs and `review-style`. Inside `5-implement.js`, three bug-hunt lens reviewers replace `code-review` | prose fallback only (no `Skill` tool); `review-style` by reading its SKILL.md |
 | Standards review | `Skill(review-style)` in `/5:review`, which `/5:implement` runs once the run is green. It reads repository standards and user-level rules (`~/.claude/CLAUDE.md`, `~/.claude/rules/`, Codex `~/.codex/AGENTS.md`). `convertClaudeToCodexMarkdown` leaves `~/` home paths unchanged | `Skill(skill="review-style")` row in the "Tool Mapping" of `getCodexSkillAdapterHeader()` |
 | Model mapping (haiku/sonnet/opus) | real model names inline | centralized in `getCodexSkillAdapterHeader()` "Model Mapping" |
-| Hooks | `src/hooks/*.js` via `settings.json` (`statusline`, `check-updates`, `check-reconfig`, `dependency-guard`) | Embedded as instructions in skill adapter preamble; the `dependency-guard` Stop hook becomes the dependency rule under "Surgical Changes" in the `AGENTS.md` template, because it must apply outside the workflow skills too |
-| Statusline | `src/hooks/statusline.js` | Not available |
+| Hooks | `src/hooks/*.cjs` via `settings.json` (`statusline`, `check-updates`, `check-reconfig`, `dependency-guard`) | Embedded as instructions in skill adapter preamble; the `dependency-guard` Stop hook becomes the dependency rule under "Surgical Changes" in the `AGENTS.md` template, because it must apply outside the workflow skills too |
+| Statusline | `src/hooks/statusline.cjs` | Not available |
 | Update notice | Statusline reads `.5/.update-cache.json` | Skill adapter preamble reads `.5/.update-cache.json` at startup |
 | Migration notice | Statusline reads `.5/.migration-v*` | Skill adapter preamble reads `.5/.migration-v*` at startup |
 | Generated rules | `.claude/rules/*.md` from `configure-rules`, path-scoped per code pattern | Rule files in `.5/rules/` (the installer's conversion maps `.claude/rules` to `.5/rules`, before its general `.claude/` → `.codex/` rewrite) plus an index in the `File-Scoped Rules` section of the foifi block in `AGENTS.md` (path-scoped rules as one line each, project-wide rules in full text) — Codex reads only `AGENTS.md` and has no path scoping; `/5:synchronize-agents` writes the same index from `.claude/rules/` |
@@ -120,7 +120,7 @@ Code quality follows one order everywhere: the target repository's own standards
 The style list lives in the `## Styles` section of `review-style/SKILL.md`. To add a style:
 
 - add `src/skills/{style}/SKILL.md` and list it under `## Styles` in `review-style/SKILL.md`
-- add it to `getWorkflowManagedFiles()` and to `WORKFLOW_MANAGED_SKILLS` in `bin/sync-agents.js` (`test/verify-install-js.sh` checks both lists match)
+- add it to `getWorkflowManagedFiles()` and to `WORKFLOW_MANAGED_SKILLS` in `bin/sync-agents.cjs` (`test/verify-install-js.sh` checks both lists match)
 - name it in the `## Standards` section of `src/templates/AGENTS.md`
 
 `/5:configure` no longer generates architecture, testing, concerns, or conventions docs. Existing `.5/*.md` docs in a project stay untouched and linked, because a team may maintain them.
@@ -130,7 +130,7 @@ The style list lives in the `## Styles` section of `review-style/SKILL.md`. To a
 When adding or deleting workflow-owned files, update:
 
 - `bin/install.js` `LEGACY_REMOVED_FILES` and `getWorkflowManagedFiles()`
-- `bin/sync-agents.js` managed skills/agents if applicable
+- `bin/sync-agents.cjs` managed skills/agents if applicable
 - `test/verify-install-js.sh` only if its extraction logic no longer matches the manifest shape
 
 `LEGACY_REMOVED_FILES` must include old v1 command names so upgrades remove stale installed commands.

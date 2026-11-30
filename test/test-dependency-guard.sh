@@ -2,7 +2,7 @@
 # Verifies the dependency-guard Stop hook: blocks once per session on new dependencies,
 # stays silent otherwise, and never blocks on errors.
 set -u
-HOOK="$(cd "$(dirname "$0")/.." && pwd)/src/hooks/dependency-guard.js"
+HOOK="$(cd "$(dirname "$0")/.." && pwd)/src/hooks/dependency-guard.cjs"
 T=$(mktemp -d) && [ -d "$T" ] || { echo "✗ mktemp failed"; exit 1; }
 trap 'rm -rf "$T"' EXIT
 FAILS=0

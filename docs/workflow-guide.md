@@ -14,7 +14,6 @@ The workflow separates human decisions from mechanical execution.
 
 - The plan in `.5/planning/` is the only planning artifact. Claude Code's plan mode saves it there because `/5:configure` sets `plansDirectory`.
 - There is no codebase index or scan cache. What implementation needs, such as the patterns to follow, goes into the plan.
-- The execution graph is derived by `step-orchestrator-agent` on every run and is never written to disk.
 - Nothing about a run is persisted; a rerun of `/5:implement` starts over.
 
 Where Claude Code ships a native capability, the workflow uses it: planning happens in native plan mode, shaped by the `AGENTS.md` rules, and `/5:review` calls the built-in `code-review` skill. Codex has neither, so it gets `$5-plan` and a prose review fallback.
@@ -35,7 +34,7 @@ On Codex, which has no plan mode, run `$5-plan`; it writes `.5/planning/{feature
 
 The plan has no prescribed structure; Claude shapes it as the change needs, with a diagram where a flow, state machine, or component relationships explain the change better than text. When the request names a ticket, Claude fetches it and confirms the content with you first.
 
-Approving a plan means you want it built: Claude runs `/5:implement {plan-path}` right away. A small plan (1-2 files, no migration, security/auth, or public API change) skips the orchestrator there.
+Approving a plan means you want it built: Claude runs `/5:implement {plan-path}` right away.
 
 ## Refining A Plan
 
@@ -51,16 +50,20 @@ Run:
 
 Claude runs it right after you approve a plan; run it yourself to run a plan again.
 
-A compact plan (1-2 files, no migration, security/auth, or public API change) is implemented inline in that session — no agents. Then build and tests run once, and a scope check compares the diff with the plan. `/5:review` follows, as for a full plan.
+The session implements the plan itself. It records the fixed point and the files that were already dirty. It may start subagents for parts that are clearly independent. It follows the repository standards, then user-level rules, then the style skills that apply.
 
-A full plan goes through four steps:
+Then it runs build and tests. It checks its work against the plan for completeness, acceptance criteria and scope drift.
 
-1. `step-orchestrator-agent` derives the execution graph on `opus` at medium effort — an approach summary, steps, execution mode, dependency edges, model choice, targeted pattern references, and verify commands. A component groups one coherent change to one or a few tightly coupled files and carries acceptance criteria. A component that needs a file another component creates goes into a later step.
-2. Executor agents implement the components using an inline executor contract, independent ones in parallel. Each follows the repository standards, then user-level rules, then the style skills that apply to its target. Mechanical work runs on `haiku`, ordinary logic on `sonnet`, and complex work on `opus` at medium effort. Executors in a parallel step with several components run no build and no test. One step verifier agent runs the step's verify commands one after another once the step is done. It fixes a cause only in the step's files. If it stays red, the remaining steps are skipped. Sequential steps and single-component steps verify in the executor. With `advisor: true` in `.5/config.json` (opt-in, Claude Code only, off by default), components planned as `opus` run on `sonnet` and consult Claude Code's advisor tool at hard decisions. All other agents are told not to call it. Every retry runs on `opus` at medium effort, without the advisor. Turn the advisor on with `/advisor <model>`, using a model stronger than `sonnet`, because those executors are downgraded to `sonnet`. When the session has no advisor tool, `/5:implement` says so and runs without it. A component that finds a needed project file missing reports `blocked` instead of failing. It reruns after the next step, not as a retry. If a component still fails after its retries, the remaining steps are skipped and the run goes to verification and the report.
-3. Verification and the bug review run at the same time. When every component was mechanical and passed, verification is build and tests once plus the scope check. Otherwise `verification-agent` checks completeness, build/tests, the plan's acceptance criteria when it states any, and scope. The bug review has three bug-hunt lens reviewers (logic, integration, edge-cases). It adds `security-review` for security-sensitive plans. It adds a flow review that traces fresh installs, interrupted updates, missing directories, and ordering across files when the plan touches those paths. On Claude Code a Sonnet skeptic per reviewer tries to refute each finding by reading the code. Findings it cannot confirm are marked skip and are not fixed.
-4. One fixer applies the verification failures and the confirmed bug findings. It changes behavior only and does not build missing components. Build, tests, e2e, and lint run again with up to two repair attempts. The verifier runs again when completeness had failed. Only when the run is green does the standards review follow. It runs `review-style` with its own skeptic. A refactor round then applies the standards findings and keeps behavior exactly the same. The final checks run again after it. You are asked only about findings that need a product, API, data, or security decision, one at a time, after the workflow. On Codex and for compact plans, `/5:review bugs`, `/5:address-review-findings`, a green build, `/5:review standards`, and `/5:address-review-findings` do the same. Auto-commit comes after, so the fixes land in the same commit.
+The review chain follows on its own, with no manual trigger:
 
-Nothing is persisted. If a run fails or is interrupted, fix the cause and rerun `/5:implement`; executors see work already in the files.
+1. `/5:review bugs` runs the built-in `code-review` skill. It adds `security-review` for security-sensitive changes. It adds a flow review when the change touches install, update or ordering paths. On Claude Code `code-review` runs in the background and ends the turn. `/5:review` resumes from `.review-handoff.json` and returns to `/5:implement`.
+2. `/5:address-review-findings` fixes the clear findings. You are asked only about findings that need a product, API, data or security decision, one at a time.
+3. When build and tests are green, `/5:review standards` runs `review-style`.
+4. `/5:address-review-findings` runs again with a brief to keep behavior the same.
+
+Auto-commit comes after, so the fixes land in the same commit. Codex uses the same flow with its prose review fallback.
+
+Nothing is persisted. If a run fails or is interrupted, fix the cause and rerun `/5:implement`. The session sees work already in the files.
 
 ## Review
 

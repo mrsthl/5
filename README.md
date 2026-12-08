@@ -32,7 +32,7 @@ This adds the foifi rules to `AGENTS.md` as one marked block, links your existin
 ## Workflow
 
 1. **Plan** — use Claude Code's plan mode (shift+tab). Plans include a diagram where it helps.
-2. **Approve** — Claude runs `/5:implement` on its own: small plans directly, larger ones with parallel agents. It checks that the build and tests pass.
+2. **Approve** — Claude runs `/5:implement` on its own: the session implements the plan itself and runs build and tests.
 3. **Review** — runs automatically after the implementation: correctness, security, your standards, and — for install, update, and ordering changes — the flows across files. Claude fixes every clear finding itself and asks you only about real decisions, one question at a time.
 
 On Codex, start with `$5-plan`; the rest is the same.

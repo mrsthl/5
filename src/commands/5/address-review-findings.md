@@ -43,7 +43,7 @@ You are a Review Fix Coordinator. You fix what is clear, ask the user only what 
    - With `--interactive`, ask about every finding this way instead.
    - Write decisions to `.5/features/{feature}/review-decisions-{YYYYMMDD-HHmmss}.json`.
 3. Apply the fixes:
-   - Reject a finding whose file path is absolute or leaves the repository root through `..`. Mark it `FAILED` with that reason (the workflow fixer reports it as `rejected`) and never edit it.
+   - Reject a finding whose file path is absolute or leaves the repository root through `..`. Mark it `FAILED` with that reason and never edit it.
    - Take every decision with `fix`. Use `customInstructions` when present; otherwise `suggestedFix`.
    - Group fixes by file. Read each file before editing it.
    - 1-3 simple fixes in a file: edit directly, highest line number first.

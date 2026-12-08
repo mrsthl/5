@@ -177,6 +177,8 @@ Review complete.
 Findings saved at `.5/features/{feature-name}/review-findings-{timestamp}.md`
 ```
 
-If there are no findings, delete `.5/features/{feature-name}/.review-handoff.json` and stop here.
+If there are no findings, delete `.5/features/{feature-name}/.review-handoff.json`. When `/5:implement` started this review (the `since … files:` scope), go back to `/5:implement` right away. After the bug pass, its next step is the standards pass. After the standards pass, it is auto-commit and the report. Otherwise stop here.
 
 Otherwise run `/5:address-review-findings {feature-name} pass: {pass}` right away, with `pass: bugs` or `pass: standards` when this run had that pass, and with no `pass:` when it had none. Add `dirty: {dirty-paths}` when `/5:implement` called this review. It fixes the clear findings on its own, asks the user one question at a time only about real decisions, and then runs build, test, and lint. Do not ask before handing off: the user asked for the review, and the findings exist to be fixed. A user who wants to decide every finding runs `/5:address-review-findings {feature-name} --interactive`.
+
+When `/5:implement` started this review (the `since … files:` scope, also recorded in the handoff file), go back to `/5:implement` once `/5:address-review-findings` has finished. After the bug pass, its next step is the standards pass. After the standards pass, it is auto-commit and the report. This keeps the run going on its own, also after a background `code-review` re-invocation.

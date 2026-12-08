@@ -1,7 +1,7 @@
 ---
 name: 5:configure
 description: Configures the project. Analyzes project, gathers preferences, writes config.json, points Claude Code plan mode at .5/planning/, creates .5/planning/CONFIGURE.md, then runs /5:implement CONFIGURE itself.
-allowed-tools: Agent, Read, Write, Edit, Glob, Grep, Bash, Workflow, Skill, AskUserQuestion
+allowed-tools: Agent, Read, Write, Edit, Glob, Grep, Bash, Skill, AskUserQuestion
 user-invocable: true
 ---
 
@@ -141,16 +141,10 @@ If "Cancel": Exit immediately with message "Configuration unchanged."
   - Options: "Yes (recommended)", "Customize", "None (no test step)"
 
 **2f. Auto-commit during implementation:**
-- "Should Claude make atomic commits during implementation? This creates a commit after each step, enabling progress tracking and easy rollback."
+- "Should Claude commit the result of `/5:implement`? It makes one commit per run, so you can roll back easily."
   - Options:
     1. "No (recommended)" → `git.autoCommit: false`
-    2. "Yes - commit after each implementation step" → `git.autoCommit: true`
-
-**2f2. Advisor during implementation (Claude Code only — skip on Codex and set `advisor: false`):**
-- "Let `/5:implement` executors consult Claude Code's advisor tool at hard decisions? Complex components run on Sonnet and consult the advisor. Retries run on Opus without it. Needs the advisor turned on in Claude Code (`/advisor <model>`) with a model stronger than Sonnet. It is experimental and Anthropic-API only. Without the tool in the session, `/5:implement` warns and runs without it."
-  - Options:
-    1. "No (recommended)" → `advisor: false`
-    2. "Yes" → `advisor: true`
+    2. "Yes - one commit per `/5:implement` run" → `git.autoCommit: true`
 
 **2g. Commit message pattern:**
 
@@ -209,7 +203,7 @@ Using the values gathered from Steps 1 and 2, write `.5/config.json` directly.
 mkdir -p .5
 ```
 
-**Schema:** Read `.claude/references/configure-tables.md` section "Config Schema" for the full JSON structure. Fill all values from user responses (including `advisor` from step 2f2, `rules.generate` from step 2j2, and `skills.generate` from step 2j3). Write with pretty-printed JSON. Read back to verify correctness.
+**Schema:** Read `.claude/references/configure-tables.md` section "Config Schema" for the full JSON structure. Fill all values from user responses (including `rules.generate` from step 2j2, and `skills.generate` from step 2j3). Write with pretty-printed JSON. Read back to verify correctness.
 
 **Update `.5/version.json` with configure timestamp:**
 

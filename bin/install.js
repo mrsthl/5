@@ -401,7 +401,12 @@ const LEGACY_REMOVED_FILES = [
   'hooks/check-updates.js',
   'hooks/check-reconfig.js',
   'hooks/dependency-guard.js',
-  'bin/sync-agents.js'
+  'bin/sync-agents.js',
+  // /5:implement runs as one prose flow in the session, without workflow script or agents
+  'agents/step-executor-agent.md',
+  'agents/step-orchestrator-agent.md',
+  'agents/verification-agent.md',
+  'workflows/5-implement.js'
 ];
 
 // Get list of workflow-owned files/directories (not user-created)
@@ -412,18 +417,6 @@ function getWorkflowManagedFiles() {
 
     // Codex-only commands, installed as skills/5-{name}: Claude Code covers them natively
     codexCommands: ['plan.md'],
-
-    // Agents: separate agent files referenced by commands via agent: frontmatter
-    agents: [
-      'step-executor-agent.md',
-      'step-orchestrator-agent.md',
-      'verification-agent.md'
-    ],
-
-    // Workflows: Claude Code only (Workflow tool). Not installed for Codex.
-    workflows: [
-      '5-implement.js'
-    ],
 
     // Skills: specific skill directories
     skills: [
@@ -476,18 +469,6 @@ function getFileManifest() {
   // Commands are directories
   for (const cmd of managed.commands) {
     manifest.push(`commands/${cmd}`);
-  }
-
-  // Agents are files
-  for (const agent of managed.agents) {
-    manifest.push(`agents/${agent}`);
-  }
-
-  // Workflows are files (Claude Code only)
-  if (managed.workflows) {
-    for (const wf of managed.workflows) {
-      manifest.push(`workflows/${wf}`);
-    }
   }
 
   // Skills are directories
@@ -592,23 +573,10 @@ This skill was authored for Claude Code. Map these tool references:
 | \`Bash\` | \`shell\` |
 | \`Glob\` | \`glob\` / \`list_directory\` |
 | \`Grep\` | \`grep\` / \`search\` |
-| \`Workflow\` | Not available — run the command's prose fallback loop instead |
 | \`Skill(skill="code-review")\` | Not available — run the command's prose fallback loop instead |
 | \`Skill(skill="security-review")\` | Not available — skip it; the prose review fallback of \`$5-review\` covers security |
 | \`Skill(skill="review-style", args="...")\` | Read \`.codex/skills/review-style/SKILL.md\` and follow it with the same arguments |
 | \`EnterPlanMode\` | Not available — run the command's prose fallback loop instead |
-
-## Model Mapping (single source of truth)
-When a skill, plan, or execution-graph component names a model, map it to Codex as:
-
-| Named model | Codex model | reasoning_effort |
-|-------------|-------------|------------------|
-| \`haiku\` (or unset) | \`gpt-5.4-mini\` | \`low\` |
-| \`sonnet\` | \`gpt-5.4\` | \`medium\` |
-| \`opus\` | \`gpt-5.4\` | \`high\` |
-| Explore / explorer agent | \`gpt-5.4-mini\` (\`agent_type: explorer\`) | \`low\` |
-
-This table is authoritative — skill bodies do not repeat per-call model mappings.
 
 ## Codex Token Budget
 - Default to \`gpt-5.4-mini\` with \`reasoning_effort: low\` for exploration, orchestration, simple implementation, and mechanical file edits.
@@ -696,11 +664,6 @@ function getCodexFileManifest() {
     manifest.push(`skills/${skill}`);
   }
 
-  // Agents are copied as-is for Codex skills that reference .codex/agents/
-  for (const agent of managed.agents) {
-    manifest.push(`agents/${agent}`);
-  }
-
   // Templates are copied as-is
   for (const template of managed.templates) {
     manifest.push(`templates/${template}`);
@@ -737,42 +700,6 @@ function selectiveUpdate(targetPath, sourcePath) {
     }
     copyDir(commandsSrc, commandsDest);
     log.success('Updated commands/5/');
-  }
-
-  // Update specific agents (referenced by commands via agent: frontmatter)
-  if (managed.agents.length > 0) {
-    const agentsSrc = path.join(sourcePath, 'agents');
-    const agentsDest = path.join(targetPath, 'agents');
-    if (!fs.existsSync(agentsDest)) {
-      fs.mkdirSync(agentsDest, { recursive: true });
-    }
-    for (const agent of managed.agents) {
-      const src = path.join(agentsSrc, agent);
-      const dest = path.join(agentsDest, agent);
-      if (fs.existsSync(src)) {
-        fs.copyFileSync(src, dest);
-      }
-    }
-    log.success('Updated agents/ (workflow files only)');
-  }
-
-  // Update workflow scripts (Claude Code only — Workflow tool)
-  if (managed.workflows && managed.workflows.length > 0) {
-    const workflowsSrc = path.join(sourcePath, 'workflows');
-    const workflowsDest = path.join(targetPath, 'workflows');
-    if (!fs.existsSync(workflowsDest)) {
-      fs.mkdirSync(workflowsDest, { recursive: true });
-    }
-    for (const wf of managed.workflows) {
-      const src = path.join(workflowsSrc, wf);
-      const dest = path.join(workflowsDest, wf);
-      if (fs.existsSync(src)) {
-        fs.copyFileSync(src, dest);
-      } else {
-        log.warn(`Workflow source missing, skipped: ${wf}`);
-      }
-    }
-    log.success('Updated workflows/ (workflow files only)');
   }
 
   // Update specific skills
@@ -1139,8 +1066,8 @@ function performFreshInstall(targetPath, sourcePath, isGlobal) {
     log.success(`Created ${targetPath}`);
   }
 
-  // Copy directories (workflows is Claude Code only; performCodexFreshInstall never copies it)
-  const dirs = ['commands', 'agents', 'workflows', 'skills', 'hooks', 'templates', 'references'];
+  // Copy directories
+  const dirs = ['commands', 'skills', 'hooks', 'templates', 'references'];
   for (const dir of dirs) {
     const src = path.join(sourcePath, dir);
     const dest = path.join(targetPath, dir);
@@ -1448,28 +1375,6 @@ function installCodexSkills(targetPath, sourcePath) {
   log.success('Installed utility skills');
 }
 
-// Install workflow agents for Codex skills that reference .codex/agents/
-function installCodexAgents(targetPath, sourcePath) {
-  const managed = getWorkflowManagedFiles();
-  const agentsSrc = path.join(sourcePath, 'agents');
-  const agentsDest = path.join(targetPath, 'agents');
-
-  if (!fs.existsSync(agentsSrc) || managed.agents.length === 0) return;
-
-  if (!fs.existsSync(agentsDest)) {
-    fs.mkdirSync(agentsDest, { recursive: true });
-  }
-
-  for (const agent of managed.agents) {
-    const src = path.join(agentsSrc, agent);
-    const dest = path.join(agentsDest, agent);
-    if (fs.existsSync(src)) {
-      fs.copyFileSync(src, dest);
-    }
-  }
-  log.success('Installed agents/');
-}
-
 // Codex fresh installation
 function performCodexFreshInstall(targetPath, sourcePath, isGlobal) {
   if (!fs.existsSync(targetPath)) {
@@ -1479,7 +1384,6 @@ function performCodexFreshInstall(targetPath, sourcePath, isGlobal) {
 
   // Install commands as Codex skills
   installCodexSkills(targetPath, sourcePath);
-  installCodexAgents(targetPath, sourcePath);
 
   // Copy templates and references as-is (just path conversion)
   for (const dir of ['templates', 'references']) {
@@ -1531,7 +1435,6 @@ function codexSelectiveUpdate(targetPath, sourcePath) {
 
   // Re-install all skills
   installCodexSkills(targetPath, sourcePath);
-  installCodexAgents(targetPath, sourcePath);
 
   // Update templates and references
   for (const dir of ['templates', 'references']) {
@@ -1629,13 +1532,6 @@ function codexUninstall() {
     if (fs.existsSync(skillDir)) removeDir(skillDir);
   }
   log.success('Removed utility skills (preserved user-created skills)');
-
-  // Remove agents
-  for (const agent of managed.agents) {
-    const agentPath = path.join(targetPath, 'agents', agent);
-    if (fs.existsSync(agentPath)) fs.unlinkSync(agentPath);
-  }
-  log.success('Removed workflow agents');
 
   // Remove templates
   for (const template of managed.templates) {
@@ -1814,26 +1710,6 @@ function uninstall() {
   if (fs.existsSync(commands5)) {
     removeDir(commands5);
     log.success('Removed commands/5/');
-  }
-
-  // Remove only workflow-managed agents
-  for (const agent of managed.agents) {
-    const agentPath = path.join(targetPath, 'agents', agent);
-    if (fs.existsSync(agentPath)) {
-      fs.unlinkSync(agentPath);
-    }
-  }
-  log.success('Removed workflow agents (preserved user-created agents)');
-
-  // Remove only workflow-managed workflow scripts (Claude Code only)
-  if (managed.workflows) {
-    for (const wf of managed.workflows) {
-      const wfPath = path.join(targetPath, 'workflows', wf);
-      if (fs.existsSync(wfPath)) {
-        fs.unlinkSync(wfPath);
-      }
-    }
-    log.success('Removed workflow scripts');
   }
 
   // Remove only workflow-managed skills

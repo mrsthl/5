@@ -58,6 +58,11 @@ if grep -q "config-guard" .claude/settings.json; then
   exit 1
 fi
 echo "✓ config-guard hook not installed"
+if [ -e ".claude/workflows" ] || [ -e ".claude/agents" ]; then
+  echo "✗ Workflow script or agents installed"
+  exit 1
+fi
+echo "✓ No workflow script or agents installed"
 if [ -f ".claude/bin/sync-agents.cjs" ]; then
   echo "✓ Sync helper installed"
 else
@@ -181,6 +186,9 @@ touch test-5phase-2/.claude/commands/5/review-code.md
 touch test-5phase-2/.claude/commands/5/verify-implementation.md
 mkdir -p test-5phase-2/.claude/agents test-5phase-2/.claude/templates/workflow
 touch test-5phase-2/.claude/agents/component-executor.md
+touch test-5phase-2/.claude/agents/step-executor-agent.md
+mkdir -p test-5phase-2/.claude/workflows
+touch test-5phase-2/.claude/workflows/5-implement.js
 touch test-5phase-2/.claude/templates/workflow/FEATURE-SPEC.md
 cd test-5phase-2
 node "$INSTALL_SCRIPT" --upgrade
@@ -204,6 +212,8 @@ for old_file in \
   ".claude/commands/5/review-code.md" \
   ".claude/commands/5/verify-implementation.md" \
   ".claude/agents/component-executor.md" \
+  ".claude/agents/step-executor-agent.md" \
+  ".claude/workflows/5-implement.js" \
   ".claude/templates/workflow/FEATURE-SPEC.md"; do
   if [ -e "$old_file" ]; then
     echo "✗ Legacy file still present: $old_file"
@@ -347,11 +357,11 @@ for helper_skill in 5-apply-review-findings 5-triage-pr-comments 5-reply-pr-comm
   fi
 done
 echo "✓ Removed review helper skills not installed"
-if [ -f ".codex/agents/step-orchestrator-agent.md" ] && [ -f ".codex/agents/step-executor-agent.md" ] && [ -f ".codex/agents/verification-agent.md" ]; then
-  echo "✓ Agents installed for Codex skills"
-else
-  echo "✗ Codex agents not installed"
+if [ -e ".codex/agents" ]; then
+  echo "✗ Workflow agents installed for Codex"
   exit 1
+else
+  echo "✓ No workflow agents installed for Codex"
 fi
 if [ -e ".codex/instructions.md" ]; then
   echo "✗ instructions.md generated (Codex never reads it)"
@@ -454,6 +464,8 @@ mkdir -p test-5phase-codex-legacy/.codex/skills/5-plan-feature
 mkdir -p test-5phase-codex-legacy/.codex/skills/5-implement-feature
 echo "# old" > test-5phase-codex-legacy/.codex/skills/5-plan-feature/SKILL.md
 echo "# old" > test-5phase-codex-legacy/.codex/skills/5-implement-feature/SKILL.md
+mkdir -p test-5phase-codex-legacy/.codex/agents
+touch test-5phase-codex-legacy/.codex/agents/step-orchestrator-agent.md
 cd test-5phase-codex-legacy
 node "$INSTALL_SCRIPT" --codex --upgrade
 if [ -f ".codex/skills/5-plan/SKILL.md" ] && [ -f ".codex/skills/5-implement/SKILL.md" ]; then
@@ -467,6 +479,12 @@ if [ -e ".codex/skills/5-plan-feature" ] || [ -e ".codex/skills/5-implement-feat
   exit 1
 else
   echo "✓ Legacy Codex skills removed"
+fi
+if [ -e ".codex/agents/step-orchestrator-agent.md" ]; then
+  echo "✗ Legacy Codex workflow agent still present"
+  exit 1
+else
+  echo "✓ Legacy Codex workflow agent removed"
 fi
 echo ""
 

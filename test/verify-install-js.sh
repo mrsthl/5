@@ -223,18 +223,6 @@ errors += compareLists(
 );
 
 errors += compareLists(
-  'Agents',
-  listEntries('src/agents', { filesOnly: true }),
-  [...(managed.agents || [])].sort()
-);
-
-errors += compareLists(
-  'Workflows',
-  listEntries('src/workflows', { filesOnly: true }),
-  [...(managed.workflows || [])].sort()
-);
-
-errors += compareLists(
   'Skills',
   listEntries('src/skills', { directoriesOnly: true }),
   [...(managed.skills || [])].sort()
@@ -294,9 +282,7 @@ function verifyPlanModeContract() {
   const implementCommand = fs.readFileSync('src/commands/5/implement.md', 'utf8');
   const configureCommand = fs.readFileSync('src/commands/5/configure.md', 'utf8');
   const reviewCommand = fs.readFileSync('src/commands/5/review.md', 'utf8');
-  const orchestratorAgent = fs.readFileSync('src/agents/step-orchestrator-agent.md', 'utf8');
   const settings = fs.readFileSync('src/settings.json', 'utf8');
-  const workflow = fs.readFileSync('src/workflows/5-implement.js', 'utf8');
 
   const required = [
     {
@@ -313,7 +299,7 @@ function verifyPlanModeContract() {
     },
     {
       label: 'native plan mode file is the only planning artifact',
-      ok: !planCommand.includes('codebase-scan') && !workflow.includes('paths.scan')
+      ok: !planCommand.includes('codebase-scan')
     },
     {
       label: 'configure points plan mode at .5/planning',
@@ -325,37 +311,31 @@ function verifyPlanModeContract() {
     },
     {
       label: 'implement runs /5:review in two passes (bugs, then standards), scoped to the run, before auto-commit',
-      ok: implementCommand.includes('/5:review bugs since {fixed-point} files: {run-files} feature: {feature-name} dirty: {dirty-files}') && implementCommand.includes('/5:review standards') && reviewCommand.includes('`bugs` runs') && reviewCommand.includes('`standards` runs') && reviewCommand.includes('since {fixed-point} files: {paths} feature: {name} dirty: {paths}') && implementCommand.includes('do not commit; report it') && implementCommand.includes('Never stage a pre-run dirty file') && reviewCommand.includes('drop every finding whose file is not in `{paths}`') && !reviewCommand.includes('Ask once:') && implementCommand.includes('**After the Workflow route:**') && workflow.includes("phase('Review')") && workflow.includes("phase('Fix')") && !implementCommand.includes('Skill(skill: "review-style"') && implementCommand.indexOf('## Step 4: Review') < implementCommand.indexOf('## Step 5: Auto-commit')
+      ok: implementCommand.includes('/5:review bugs since {fixed-point} files: {run-files} feature: {feature-name} dirty: {dirty-files}') && implementCommand.includes('/5:review standards') && reviewCommand.includes('`bugs` runs') && reviewCommand.includes('`standards` runs') && reviewCommand.includes('since {fixed-point} files: {paths} feature: {name} dirty: {paths}') && implementCommand.includes('do not commit; report it') && implementCommand.includes('Leave pre-run dirty files unstaged') && reviewCommand.includes('drop every finding whose file is not in `{paths}`') && !reviewCommand.includes('Ask once:') && !implementCommand.includes('Skill(skill: "review-style"') && implementCommand.indexOf('## Step 5: Review') < implementCommand.indexOf('## Step 6: Auto-commit')
     },
     {
-      label: 'verification checks only built-and-works; review-style uses two reviewers',
-      ok: !workflow.includes('quality:') && !/QUALITY:/.test(implementCommand) && fs.readFileSync('src/skills/review-style/SKILL.md', 'utf8').includes('One **style reviewer** for all styles together')
+      label: 'review-style uses two reviewers and implement has no separate quality check',
+      ok: !/QUALITY:/.test(implementCommand) && fs.readFileSync('src/skills/review-style/SKILL.md', 'utf8').includes('One **style reviewer** for all styles together')
     },
     {
       label: 'review records review-style findings without fixing them',
       ok: reviewCommand.includes('Skill(skill: "review-style"') && reviewCommand.includes('report only')
     },
     {
-      label: 'implement builds compact plans inline, without agents or the workflow',
-      ok: implementCommand.includes('### Compact plan: implement inline') && /^allowed-tools:.*\bEdit\b/m.test(implementCommand) && !workflow.includes('isCompact')
+      label: 'implement runs in the session, without the Workflow tool',
+      ok: /^allowed-tools:.*\bEdit\b/m.test(implementCommand) && !/^allowed-tools:.*\bWorkflow\b/m.test(implementCommand) && !fs.existsSync('src/workflows')
     },
     {
-      label: 'advisor is opt-in and its rule matches across workflow, prose loop, and executor agent',
-      ok: (() => {
-        const rule = (workflow.match(/const ADVISOR_RULE = '([^']+)'/) || [])[1];
-        const executorAgent = fs.readFileSync('src/agents/step-executor-agent.md', 'utf8');
-        const schema = fs.readFileSync('src/references/configure-tables.md', 'utf8');
-        return !!rule && implementCommand.includes(rule) && executorAgent.includes(rule.replace('Advisor: if an advisor tool is available, c', 'c'))
-          && workflow.includes('a.advisor &&') && schema.includes('"advisor": false');
-      })()
+      label: 'advisor is gone',
+      ok: ['src/commands/5/implement.md', 'src/commands/5/configure.md', 'src/references/configure-tables.md'].every(file => !/advisor/i.test(fs.readFileSync(file, 'utf8')))
     },
     {
-      label: 'blocked components wait for the next step instead of retrying',
-      ok: workflow.includes("result.status === 'blocked'") && implementCommand.includes('`STATUS: blocked` is no retry reason') && fs.readFileSync('src/agents/step-executor-agent.md', 'utf8').includes('BLOCKED_BY')
+      label: 'review sends a review started by /5:implement back to /5:implement',
+      ok: reviewCommand.includes('go back to `/5:implement`')
     },
     {
-      label: 'fast path runs build and test after the change',
-      ok: implementCommand.includes('**Fast-path check**') && implementCommand.includes('Run the configured build and test commands once')
+      label: 'implement runs build and test after the change',
+      ok: implementCommand.includes('## Step 4: Check') && implementCommand.includes('Run the configured build and test commands once')
     },
     {
       label: 'plan-guard hook is gone from settings.json',
@@ -367,11 +347,7 @@ function verifyPlanModeContract() {
     },
     {
       label: 'implement persists no run state and creates no tasks',
-      ok: !/state\.json|TaskCreate|completedComponents/.test(implementCommand) && !workflow.includes('completedComponents') && !orchestratorAgent.includes('resume')
-    },
-    {
-      label: 'complex work and retries run on opus at medium effort',
-      ok: workflow.includes("{ model: 'opus', effort: 'medium' }") && implementCommand.includes('`opus` at `effort: "medium"`') && orchestratorAgent.includes('"opus"')
+      ok: !/state\.json|TaskCreate|completedComponents/.test(implementCommand)
     }
   ];
 

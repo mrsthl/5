@@ -36,6 +36,8 @@ const WORKFLOW_MANAGED_SKILLS = new Set([
   'baseline-conventions'
 ]);
 
+// Legacy workflow agent names. foifi installs no agents anymore.
+// Leftover copies are never synced as user agents.
 const WORKFLOW_MANAGED_AGENTS = new Set([
   'component-executor.md',
   'step-executor-agent.md',

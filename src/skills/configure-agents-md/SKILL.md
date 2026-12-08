@@ -12,7 +12,7 @@ user-invocable: false
 
 This skill writes the workflow rules into `AGENTS.md` as one block between `<!-- foifi:start` and `<!-- foifi:end -->`. Everything outside that block belongs to the repository. The skill never rewrites, moves, or deletes it, in `AGENTS.md` or in `CLAUDE.md`.
 
-A step executor calls it for the CONFIGURE feature. `/5:reconfigure` calls it in refresh mode. Both modes run the same steps:
+`/5:implement` calls it for the CONFIGURE plan. `/5:reconfigure` calls it in refresh mode. Both modes run the same steps:
 
 - **Full mode (default):** input is the plan at `.5/planning/CONFIGURE.md`.
 - **Refresh mode:** the prompt includes "REFRESH MODE" and points at `.5/reconfigure-manifest.json`.

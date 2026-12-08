@@ -311,7 +311,7 @@ function verifyPlanModeContract() {
     },
     {
       label: 'implement runs /5:review in two passes (bugs, then standards), scoped to the run, before auto-commit',
-      ok: implementCommand.includes('/5:review bugs since {fixed-point} files: {run-files} feature: {feature-name} dirty: {dirty-files}') && implementCommand.includes('/5:review standards') && reviewCommand.includes('`bugs` runs') && reviewCommand.includes('`standards` runs') && reviewCommand.includes('since {fixed-point} files: {paths} feature: {name} dirty: {paths}') && implementCommand.includes('do not commit; report it') && implementCommand.includes('Leave pre-run dirty files unstaged') && reviewCommand.includes('drop every finding whose file is not in `{paths}`') && !reviewCommand.includes('Ask once:') && !implementCommand.includes('Skill(skill: "review-style"') && implementCommand.indexOf('## Step 5: Review') < implementCommand.indexOf('## Step 6: Auto-commit')
+      ok: implementCommand.includes('/5:review bugs since {fixed-point} files: {run-files} feature: {feature-name} dirty: {dirty-files}') && implementCommand.includes('/5:review standards') && reviewCommand.includes('`bugs` runs') && reviewCommand.includes('`standards` runs') && reviewCommand.includes('since {fixed-point} files: {paths} feature: {name} dirty: {paths}') && implementCommand.includes('do not commit. Report it instead.') && implementCommand.includes('Leave pre-run dirty files unstaged') && reviewCommand.includes('drop every finding whose file is not in `{paths}`') && !reviewCommand.includes('Ask once:') && !implementCommand.includes('Skill(skill: "review-style"') && implementCommand.indexOf('## Step 5: Review') < implementCommand.indexOf('## Step 6: Auto-commit')
     },
     {
       label: 'review-style uses two reviewers and implement has no separate quality check',
@@ -331,7 +331,7 @@ function verifyPlanModeContract() {
     },
     {
       label: 'review sends a review started by /5:implement back to /5:implement',
-      ok: reviewCommand.includes('go back to `/5:implement`')
+      ok: reviewCommand.includes('continue the `/5:implement` run already in progress') && reviewCommand.includes('Do not invoke `/5:implement` again')
     },
     {
       label: 'implement runs build and test after the change',

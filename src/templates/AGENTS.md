@@ -64,7 +64,7 @@ Every changed line should trace back to the request. This keeps the diff easy to
 - Mention unrelated dead code instead of deleting it.
 - Remove imports, variables, functions, and files that your own change made unused.
 
-Prefer existing code or an installed dependency to a new one. If you add a dependency, name it in your reply so the user can judge it. The `dependency-guard` hook asks about new ones.
+A new dependency is a long-term cost for the project. So add one only when the user asked for it. Otherwise use existing code, the standard library or an installed dependency. Name every dependency you add in your reply. On Claude Code, the `dependency-guard` hook also asks about new ones.
 
 Before you report a task as done, look at your diff (`git status --short` and `git diff --stat`). Revert what does not trace to the request. For a deeper pass, run `/5:lean-check` (Codex: `$5-lean-check`).
 

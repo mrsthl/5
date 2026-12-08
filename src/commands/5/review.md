@@ -66,7 +66,7 @@ A re-invocation means the `code-review` result has just arrived in this session,
 
 A fresh run is every other invocation. At the start of a fresh run, ignore any leftover `.5/features/*/.review-handoff.json`. An interrupted earlier run may have left it behind. Delete the leftover file for the feature this run resolves.
 
-Delete the handoff file after Step 3 wrote the findings file, or when the review found nothing. The Codex fallback path never runs in the background, so it needs no handoff file.
+Delete the handoff file after Step 3 wrote the findings file, or when the review found nothing. In the `since … files:` scope, leave it in place instead. `/5:implement` reads the fixed point, the files and the dirty paths from it when it continues, and then deletes it. The Codex fallback path never runs in the background, so it needs no handoff file.
 
 **Security review** — in the `bugs` pass and the pass with no argument, when the diff touches authentication, authorization, user input handling, secrets, cryptography, or SQL/shell/path construction, and the built-in `security-review` skill is available, invoke it on the same scope:
 
@@ -128,7 +128,7 @@ Use the `feature:` argument when given. Otherwise, on a re-invocation, use the f
 
 Write `.5/features/{feature-name}/review-findings-{YYYYMMDD-HHmmss}.md` using `.claude/templates/workflow/REVIEW-FINDINGS.md`.
 
-Then delete the handoff file.
+Then delete the handoff file, except in the `since … files:` scope. There `/5:implement` reads and deletes it.
 
 When the findings come from the `code-review` skill, map its reported fields onto the template:
 
@@ -177,8 +177,8 @@ Review complete.
 Findings saved at `.5/features/{feature-name}/review-findings-{timestamp}.md`
 ```
 
-If there are no findings, delete `.5/features/{feature-name}/.review-handoff.json`. When `/5:implement` started this review (the `since … files:` scope), go back to `/5:implement` right away. After the bug pass, its next step is the standards pass. After the standards pass, it is auto-commit and the report. Otherwise stop here.
+If there are no findings, delete `.5/features/{feature-name}/.review-handoff.json`, except in the `since … files:` scope. When `/5:implement` started this review (the `since … files:` scope), continue the `/5:implement` run already in progress right away. Do not invoke `/5:implement` again, because a new invocation starts the run over. After the bug pass, its next step is the standards pass. After the standards pass, it is auto-commit and the report. Otherwise stop here.
 
 Otherwise run `/5:address-review-findings {feature-name} pass: {pass}` right away, with `pass: bugs` or `pass: standards` when this run had that pass, and with no `pass:` when it had none. Add `dirty: {dirty-paths}` when `/5:implement` called this review. It fixes the clear findings on its own, asks the user one question at a time only about real decisions, and then runs build, test, and lint. Do not ask before handing off: the user asked for the review, and the findings exist to be fixed. A user who wants to decide every finding runs `/5:address-review-findings {feature-name} --interactive`.
 
-When `/5:implement` started this review (the `since … files:` scope, also recorded in the handoff file), go back to `/5:implement` once `/5:address-review-findings` has finished. After the bug pass, its next step is the standards pass. After the standards pass, it is auto-commit and the report. This keeps the run going on its own, also after a background `code-review` re-invocation.
+When `/5:implement` started this review (the `since … files:` scope, also recorded in the handoff file), continue the `/5:implement` run already in progress once `/5:address-review-findings` has finished. Do not invoke `/5:implement` again, because a new invocation starts the run over. After the bug pass, its next step is the standards pass. After the standards pass, it is auto-commit and the report. This keeps the run going on its own, also after a background `code-review` re-invocation.

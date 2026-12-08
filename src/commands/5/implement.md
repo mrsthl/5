@@ -54,6 +54,8 @@ Subagents are optional. Use them when parts of the plan are clearly independent 
 2. Check completeness. Every part of the plan is built, and each acceptance criterion the plan states is met.
 3. Check scope with `git status --short`, `git diff HEAD` and the full contents of untracked files, since `git diff HEAD` leaves those out. Drift is a changed file that is not a planned target, its test, a needed import site or a file a repository standard requires. Drift is also a dependency the plan does not require, work the plan rules out or defers, and abstraction or configurability the plan does not ask for.
 
+Step 4 passes when build and test are green or fail only where the baseline already failed, every part of the plan is built, and every acceptance criterion is met. Otherwise it fails. A failed Step 4 blocks the commit in Step 6, because a half-built change should not be committed as done. When build or test cannot run here, Step 4 rests on reading the code, and the report says so.
+
 Drift does not fail the run. It goes into the report.
 
 ## Step 5: Review
@@ -61,7 +63,9 @@ Drift does not fail the run. It goes into the report.
 Review and fix the run's files before the commit, so the fixes land in the same commit. Bugs come first, because a standards fix on broken code is wasted work. Clear findings are fixed without asking.
 
 1. Run `/5:review bugs since {fixed-point} files: {run-files} feature: {feature-name} dirty: {dirty-files}`. Use the fixed point and the pre-run dirty files from Step 2, and `dirty: none` when there are none. `{run-files}` lists the files this run created, modified or deleted. That keeps the user's earlier changes out of the review. The review hands its findings to `/5:address-review-findings` with `pass: bugs`.
-2. On Claude Code the bug pass runs `code-review` in the background, which ends the turn. When the result arrives, `/5:review` resumes from `.review-handoff.json` and runs `/5:address-review-findings`. After that, return here and go on with the next item of this step. When the bug pass has no findings, `/5:review` comes back here directly, and the code counts as green when Step 4 passed. The user does not need to trigger anything.
+2. On Claude Code the bug pass runs `code-review` in the background, which ends the turn. When the result arrives, `/5:review` resumes from `.review-handoff.json` and runs `/5:address-review-findings`. After that, this run continues with the next item of this step. It is the same run, so do not invoke `/5:implement` again. When the bug pass has no findings, `/5:review` comes back here directly, and the code counts as green when Step 4 passed. The user does not need to trigger anything.
+
+   The context may have been compacted during the wait. So when `.5/features/{feature-name}/.review-handoff.json` exists, read the fixed point, the run files and the dirty paths from it, then delete it. When you no longer know the result of Step 4, run Step 4 again.
 3. Go on only when build and test are green. They are green when `/5:address-review-findings` reported `Review findings addressed: yes`, or when no fix was applied and Step 4 passed. Otherwise skip to the report.
 4. Run `/5:review standards since {fixed-point} files: {run-files} feature: {feature-name} dirty: {dirty-files}`. It hands off with `pass: standards`. The fixes of this pass keep behaviour exactly the same. The code is green when no fix was applied or it reported `Review findings addressed: yes`.
 
@@ -73,7 +77,7 @@ Commit once for the run when `.5/config.json` has `git.autoCommit: true`, Step 4
 2. Build the message from `git.commitMessage.pattern`. Replace `{ticket-id}` with the ticket the plan or the branch name gives, or leave it empty. Replace `{short-description}` with a short summary of the change. Trim leftover whitespace and punctuation when the ticket is empty.
 3. Commit.
 
-When a review fix left build, tests, e2e or lint failing, do not commit; report it. With no changed files, skip the commit. On a commit error, report it and do not retry with broader paths. When `git.autoCommit` is missing or `false`, do not commit.
+When a review fix left build, tests, e2e or lint failing, do not commit. Report it instead. With no changed files, skip the commit. On a commit error, report it and do not retry with broader paths. When `git.autoCommit` is missing or `false`, do not commit.
 
 ## Step 7: Report
 

@@ -17,7 +17,7 @@ Find the plan:
 - If the argument is a path to a plan file, use it.
 - Otherwise look in `.5/planning/` for a file named `{argument}.md`, or whose frontmatter has `feature: {argument}`. If several match, use the most recently modified one.
 - Without an argument, use the most recently modified file in `.5/planning/` and name it to the user.
-- If no plan matches, stop and ask the user to plan the feature first. On Claude Code that happens in plan mode, on Codex with `$5-plan`. Then they rerun `/5:implement`.
+- If no plan matches, stop and ask the user to plan the feature first with `/5:plan`. On Claude Code, native plan mode works too. Then they rerun `/5:implement`.
 
 Plans have no fixed shape. The feature name is the plan's `feature` frontmatter field when it has one, otherwise the file name without `.md`.
 

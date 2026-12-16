@@ -3,7 +3,7 @@
 v2.0.0 collapses the old five command path into the dev-workflow command path:
 
 ```text
-plan mode -> /5:implement -> /5:review
+/5:plan -> /5:implement -> /5:review
 ```
 
 The package is named `foifi`.
@@ -12,11 +12,11 @@ The package is named `foifi`.
 
 The workflow separates human decisions from mechanical execution.
 
-- The plan in `.5/planning/` is the only planning artifact. Claude Code's plan mode saves it there because `/5:configure` sets `plansDirectory`.
+- The plan in `.5/planning/` is the only planning artifact. `/5:plan` writes it there. Claude Code's plan mode saves it there too, because `/5:configure` sets `plansDirectory`.
 - There is no codebase index or scan cache. What implementation needs, such as the patterns to follow, goes into the plan.
 - Nothing about a run is persisted; a rerun of `/5:implement` starts over.
 
-Where Claude Code ships a native capability, the workflow uses it: planning happens in native plan mode, shaped by the `AGENTS.md` rules, and `/5:review` calls the built-in `code-review` skill. Codex has neither, so it gets `$5-plan` and a prose review fallback.
+Where Claude Code ships a native capability, the workflow uses it: `/5:review` calls the built-in `code-review` skill. Codex has none, so it gets a prose review fallback.
 
 Code quality follows a fixed order. The repository's own standards, such as `CONTRIBUTING.md` or `CODESTYLE.md`, always win. User-level rules come next. They are `~/.claude/CLAUDE.md` and `~/.claude/rules/` (on Codex, `~/.codex/AGENTS.md`). The style skills `fowler-code-smells`, `cognitive-load`, `documentation-style`, and `baseline-conventions` set the baseline wherever the repository says nothing. The `review-style` skill checks a change against all three.
 
@@ -24,21 +24,23 @@ This keeps planning short and reviewable while still giving implementation agent
 
 ## Plan
 
-On Claude Code there is no plan command. Plan in native plan mode (shift+tab, or ask Claude to plan). The "Planning" section of the generated `AGENTS.md` shapes every plan, and plan mode saves it as:
+Run `/5:plan` (Codex: `$5-plan`) with a description, a ticket ID, or nothing. It explores the code first. Then it asks you one question at a time until you both understand the feature the same way. Each question has a recommended answer.
+
+The plan says what to build and why, not how. It has these sections: Goal, Requirements, Decisions, Out of scope, Context, and Open questions. `/5:implement` decides the steps. The plan is saved as:
 
 ```text
-.5/planning/{generated-name}.md
+.5/planning/{feature-name}.md
 ```
 
-On Codex, which has no plan mode, run `$5-plan`; it writes `.5/planning/{feature-name}.md`.
+At the end, `/5:plan` shows the plan and asks whether to save it and start `/5:implement`, save it only, or change something.
 
-The plan has no prescribed structure; Claude shapes it as the change needs, with a diagram where a flow, state machine, or component relationships explain the change better than text. When the request names a ticket, Claude fetches it and confirms the content with you first.
+On Claude Code, native plan mode (shift+tab) works too. The "Planning" section of the generated `AGENTS.md` shapes that plan, and plan mode saves it in `.5/planning/`. Approving it means you want it built: Claude runs `/5:implement {plan-path}` right away.
 
-Approving a plan means you want it built: Claude runs `/5:implement {plan-path}` right away.
+When the request names a ticket, Claude fetches it first.
 
 ## Refining A Plan
 
-Ask Claude in plan mode to refine an existing plan, by feature name or path. It starts from the plan's content. On Codex, run `$5-plan {feature-name}` or `$5-plan {path-to-plan}`.
+Run `/5:plan {feature-name}` or `/5:plan {path-to-plan}`. It starts from the plan's content and asks only about what changes.
 
 ## Implement
 
@@ -132,7 +134,7 @@ v2.0.0 removes old commands during upgrade:
 
 | Command | Purpose |
 |---------|---------|
-| plan mode / `$5-plan` | Create a plan, or refine an existing one |
+| `/5:plan` | Create a plan, or refine an existing one |
 | `/5:implement` | Implement and verify |
 | `/5:review` | Review changes for correctness and standards |
 | `/5:address-review-findings` | Fix clear findings, ask about real decisions |

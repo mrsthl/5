@@ -22,7 +22,6 @@ bin/
   sync-agents.cjs     Claude/Codex user-content sync
 src/
   commands/5/         workflow commands (both runtimes)
-  codex-commands/     Codex-only commands, listed in `codexCommands` (e.g. plan.md; Claude Code uses plan mode)
   hooks/              Claude Code hooks (statusline, check-updates, check-reconfig, dependency-guard)
   skills/             setup generators and review styles (review-style + one skill per style)
   templates/workflow/ workflow artifact templates
@@ -36,7 +35,7 @@ Every feature must work for both Claude Code and Codex. The two runtimes share `
 | Concern | Claude Code | Codex |
 |---|---|---|
 | Commands | `/5:*` slash commands | `$5-*` skills (auto-converted by installer) |
-| Planning engine | Native plan mode, shaped by the "Planning" section of the generated `AGENTS.md` block; no plan command. `/5:configure` sets `plansDirectory` so the plan file lands in `.5/planning/` | `$5-plan` from `src/codex-commands/plan.md`, which writes `.5/planning/{name}.md` itself, + the "Guard Rules" block in `getCodexSkillAdapterHeader()` (no plan mode) |
+| Planning engine | `/5:plan` from `src/commands/5/plan.md`. Native plan mode stays available, shaped by the "Planning" section of the generated `AGENTS.md` block. `/5:configure` sets `plansDirectory` so its plan file lands in `.5/planning/` too | `$5-plan`, converted from the same `plan.md`. `AskUserQuestion` maps to asking in conversation, one question per message |
 | Implement flow | The prose flow in `implement.md`. The session builds the plan itself and may start subagents for clearly independent parts | The same prose flow, converted to a `$5-implement` skill |
 | Review + fix after implement | `/5:review bugs` → `/5:address-review-findings` → build and test green → `/5:review standards` → `/5:address-review-findings`, chained by `implement.md`. After the background `code-review`, `/5:review` resumes from `.review-handoff.json` and returns to `/5:implement` | The same chain with `$5-review` and `$5-address-review-findings`. The prose review fallback has no background run |
 | Review engine | Built-in `code-review` skill via the `Skill` tool when available, else the prose fallback in `review.md`; plus `security-review` for security-sensitive diffs and `review-style` | prose fallback only (no `Skill` tool); `review-style` by reading its SKILL.md |
@@ -57,7 +56,7 @@ Every feature must work for both Claude Code and Codex. The two runtimes share `
 
 Primary commands:
 
-1. Plan mode / `$5-plan` — on Claude Code there is no plan command: the "Planning" section of the `AGENTS.md` template asks Claude, in native plan mode, for a diagram where it helps, what the repository standards require, and the ticket handling, and to run `/5:implement {plan-path}` after approval. It prescribes no plan structure and no save location; plan mode saves the plan where `plansDirectory` points (`.5/planning/`). Codex has no plan mode and runs `$5-plan` (`src/codex-commands/plan.md`), which ends with the same hand-off.
+1. `/5:plan` / `$5-plan` — explores the code, then interviews the user one question at a time until both understand the feature the same way. It writes what to build and why to `.5/planning/{name}.md` (Goal, Requirements, Decisions, Out of scope, Context, Open questions), not the implementation steps. It shows the plan and asks whether to save it and start `/5:implement`. On Claude Code, native plan mode works as an alternative. The "Planning" section of the `AGENTS.md` template shapes both: a diagram where it helps, what the repository standards require, the ticket handling, and `/5:implement {plan-path}` after approval. Plan mode saves its plan where `plansDirectory` points (`.5/planning/`).
 2. `/5:implement {name}` / `$5-implement {name}` — takes a plan path, or finds the plan in `.5/planning/` by file name or `feature` frontmatter (newest plan without an argument). The session records the fixed point and any files that were already dirty, then builds the plan itself. It may start subagents for clearly independent parts. It runs build and tests and checks its work against the plan for completeness, acceptance criteria and scope drift. Then the review chain runs without a manual trigger: `/5:review bugs`, `/5:address-review-findings`, `/5:review standards` once build and test are green, and `/5:address-review-findings` again with a behaviour-preserving brief. On Claude Code the bug review runs `code-review` in the background, which ends the turn. `/5:review` then resumes from `.review-handoff.json` and returns to `/5:implement` for the next step. Auto-commit and the report come last, so the fixes land in the same commit. Both runtimes share this flow.
 3. `/5:review [bugs|standards] [low|medium|high|max]` / `$5-review` — reviews code and writes review findings. On Claude Code it delegates to the built-in `code-review` skill (default effort `high`), adds the built-in `security-review` skill when the diff is security-sensitive and a flow reviewer (fresh install, interrupted update, missing directories, ordering across files) when it touches install/update/ordering paths, and maps their reported findings onto `REVIEW-FINDINGS.md`; Codex uses the condensed prose fallback in `review.md`. Both then run `review-style` in report-only mode and map its findings too. The optional pass argument limits the run. `bugs` runs only `code-review`, `security-review` and the flow review. `standards` runs only `review-style`. Without it, both run in one pass. Before it calls `code-review`, `/5:review` writes `.review-handoff.json`. It reads that file when it is re-invoked after the background run.
 
@@ -84,7 +83,7 @@ Skills must not include `context: fork` — this causes skills to loop by re-inv
 
 ## Planning Artifact
 
-The plan file that native plan mode saves in `.5/planning/` is the only planning artifact. Plans have no prescribed structure or template — Claude or Codex shapes each one as the change needs. There is no codebase index and no `codebase-scan.md`; agents explore on demand.
+The plan file in `.5/planning/` is the only planning artifact. `/5:plan` gives it fixed sections. A plan from native plan mode has no prescribed structure. `/5:implement` accepts both. There is no codebase index and no `codebase-scan.md`; agents explore on demand.
 
 ## Execution State
 

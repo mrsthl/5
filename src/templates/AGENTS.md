@@ -26,7 +26,7 @@ Run the `review-style` skill to check a change against all of them.
 
 ## Planning
 
-Plan non-trivial changes in plan mode (Codex: run `$5-plan`). Add a diagram when a flow, state machine, or component relationships explain the change better than text. Plan what the repository standards require, such as tests or a changelog entry.
+Plan non-trivial changes with `/5:plan` (Codex: `$5-plan`). On Claude Code, native plan mode works too. Add a diagram when a flow, state machine, or component relationships explain the change better than text. Plan what the repository standards require, such as tests or a changelog entry.
 
 When the request names a ticket, fetch it (Jira MCP or `gh issue view`) and confirm its content with the user before planning.
 

@@ -217,12 +217,6 @@ errors += compareLists(
 );
 
 errors += compareLists(
-  'Codex-only Commands',
-  listEntries('src/codex-commands', { filesOnly: true }),
-  [...(managed.codexCommands || [])].sort()
-);
-
-errors += compareLists(
   'Skills',
   listEntries('src/skills', { directoriesOnly: true }),
   [...(managed.skills || [])].sort()
@@ -277,7 +271,7 @@ function verifyPlanModeContract() {
   console.log('=== Plan Mode Contract ===');
   console.log('');
 
-  const planCommand = fs.readFileSync('src/codex-commands/plan.md', 'utf8');
+  const planCommand = fs.readFileSync('src/commands/5/plan.md', 'utf8');
   const agentsTemplate = fs.readFileSync('src/templates/AGENTS.md', 'utf8');
   const implementCommand = fs.readFileSync('src/commands/5/implement.md', 'utf8');
   const configureCommand = fs.readFileSync('src/commands/5/configure.md', 'utf8');
@@ -286,19 +280,19 @@ function verifyPlanModeContract() {
 
   const required = [
     {
-      label: 'Claude Code has no plan command and plans have no prescribed template',
-      ok: !fs.existsSync('src/commands/5/plan.md') && agentsTemplate.includes('## Planning') && !fs.existsSync('src/templates/workflow/PLAN.md')
+      label: 'both runtimes share /5:plan, and AGENTS.md names it and native plan mode',
+      ok: !fs.existsSync('src/codex-commands') && agentsTemplate.includes('## Planning') && agentsTemplate.includes('`/5:plan`') && agentsTemplate.includes('native plan mode') && !fs.existsSync('src/templates/workflow/PLAN.md')
     },
     {
       label: 'AGENTS.md hands an approved plan to /5:implement',
       ok: agentsTemplate.includes('After the user approves a plan, run `/5:implement {plan-path}`')
     },
     {
-      label: 'Codex plan command writes to .5/planning and hands off to /5:implement',
-      ok: planCommand.includes('.5/planning/{name}.md') && planCommand.includes('/5:implement {name}') && !planCommand.includes('EnterPlanMode')
+      label: 'plan command asks one question at a time, writes to .5/planning and offers /5:implement',
+      ok: planCommand.includes('.5/planning/{name}.md') && planCommand.includes('/5:implement {name}') && planCommand.includes('Ask one question at a time with `AskUserQuestion`') && !planCommand.includes('EnterPlanMode')
     },
     {
-      label: 'native plan mode file is the only planning artifact',
+      label: 'the plan file is the only planning artifact',
       ok: !planCommand.includes('codebase-scan')
     },
     {

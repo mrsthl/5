@@ -379,8 +379,6 @@ const LEGACY_REMOVED_FILES = [
   'templates/TESTING.md',
   // Lean core: Claude Code covers commits, READMEs, and PR replies natively; patterns now live in rules
   'commands/5/commit.md',
-  // Claude Code plans in native plan mode under the AGENTS.md Planning rules; $5-plan stays for Codex
-  'commands/5/plan.md',
   'commands/5/apply-review-findings.md',
   'commands/5/triage-pr-comments.md',
   'commands/5/reply-pr-comments.md',
@@ -392,7 +390,7 @@ const LEGACY_REMOVED_FILES = [
   'skills/configure-skills',
   'hooks/config-guard.js',
   'templates/workflow/FIX-PLAN.md',
-  // Plans have no fixed shape; plan mode and $5-plan decide it
+  // Plans use no template file; /5:plan and plan mode shape them
   'templates/workflow/PLAN.md',
   'templates/workflow/PLAN-COMPACT.md',
   'templates/workflow/REVIEW-SUMMARY.md',
@@ -414,9 +412,6 @@ function getWorkflowManagedFiles() {
   return {
     // Commands: only the 5/ namespace
     commands: ['5'],
-
-    // Codex-only commands, installed as skills/5-{name}: Claude Code covers them natively
-    codexCommands: ['plan.md'],
 
     // Skills: specific skill directories
     skills: [
@@ -585,14 +580,6 @@ This skill was authored for Claude Code. Map these tool references:
 - Use stronger models only when a previous cheaper attempt failed for reasoning reasons.
 - Keep the parent skill context lean: delegate read-heavy exploration to explorer agents and pass only compact findings, target paths, pattern references, and command summaries between agents.
 
-## Guard Rules (Codex has no plan mode)
-Claude Code enforces these at the harness level via native plan mode. Codex has no equivalent, so honour them yourself while running \`$5-plan\`, **until the user approves the plan**:
-- Do NOT write any file — the plan is written only after approval
-- Do NOT write source code
-- Do NOT spawn implementation agents — only Explore/research agents
-
-After approval, \`$5-plan\` saves the plan in \`.5/planning/\` and hands it to \`$5-implement\`.
-
 ## Update & Migration Notices (replaces statusline hooks)
 At the very start of this skill, before doing anything else, read these two files if they exist:
 - \`.5/.update-cache.json\` — if \`latestAvailableVersion\` is set, compare it to \`packageVersion\` in \`.5/version.json\`. If a newer version is available, tell the user: "foifi update available: <version> — run \`npx foifi --codex --upgrade\` to update."
@@ -634,19 +621,13 @@ function convertClaudeSkillToCodexSkill(content) {
   return convertClaudeToCodexMarkdown(content);
 }
 
-// Command files that become Codex skills: the shared commands/5/ plus the Codex-only codex-commands/
-// (Claude Code covers those natively, e.g. plan mode replaces /5:plan).
+// Command files that become Codex skills: every file in commands/5/
 function getCodexCommandFiles(sourcePath) {
-  const toEntry = (dir, file) => ({ name: file.replace('.md', ''), file: path.join(dir, file) });
   const sharedDir = path.join(sourcePath, 'commands', '5');
-  const shared = fs.existsSync(sharedDir)
-    ? fs.readdirSync(sharedDir).filter(f => f.endsWith('.md')).map(f => toEntry(sharedDir, f))
-    : [];
-  const codexDir = path.join(sourcePath, 'codex-commands');
-  const codexOnly = getWorkflowManagedFiles().codexCommands
-    .filter(f => fs.existsSync(path.join(codexDir, f)))
-    .map(f => toEntry(codexDir, f));
-  return [...shared, ...codexOnly];
+  if (!fs.existsSync(sharedDir)) return [];
+  return fs.readdirSync(sharedDir)
+    .filter(f => f.endsWith('.md'))
+    .map(f => ({ name: f.replace('.md', ''), file: path.join(sharedDir, f) }));
 }
 
 // Get file manifest for Codex installs (skills-based structure)
@@ -1022,7 +1003,7 @@ function checkExistingInstallation(targetPath) {
     const legacyMarkerFile = path.join(targetPath, 'skills', '5-plan-feature', 'SKILL.md');
     return fs.existsSync(markerFile) || fs.existsSync(legacyMarkerFile);
   }
-  // plan.md and plan-feature.md mark installs from before plan mode replaced /5:plan
+  // plan-feature.md marks installs from before v2
   return ['implement.md', 'plan.md', 'plan-feature.md']
     .some(file => fs.existsSync(path.join(targetPath, 'commands', '5', file)));
 }
@@ -1042,9 +1023,9 @@ function showCommandsHelp(isGlobal) {
     log.info('  $5-eject                     - Eject from update mechanism');
     log.info('  $5-synchronize-agents        - Sync user content between runtimes');
   } else {
-    log.info('Plan in native plan mode (shift+tab); AGENTS.md shapes the plan.');
     log.info('Available commands:');
-    log.info('  /5:implement                 - Execute implementation + verification');
+    log.info('  /5:plan                      - Create or refine a plan (native plan mode works too)');
+    log.info('  /5:implement                - Execute implementation + verification');
     log.info('  /5:review                    - Code and standards review');
     log.info('  /5:lean-check                - Check a diff for scope drift/over-engineering');
     log.info('  /5:address-review-findings   - Decide on review findings, apply the fixes');

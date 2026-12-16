@@ -10,7 +10,7 @@ Install foifi in a project and it sets up Claude Code (or Codex) for you, so you
 
 Two rules keep foifi honest:
 
-- **Stay lean.** What Claude Code already does well — plan mode, code review, exploring the code — foifi uses as it is. foifi adds only the glue: conventions, durable artifacts, and checks. It never runs a parallel process that competes with the native one.
+- **Stay lean.** What Claude Code already does well — code review, exploring the code — foifi uses as it is. foifi adds only the glue: conventions, durable artifacts, and checks. It never runs a parallel process that competes with the native one.
 - **Your standards win.** foifi reads the standards a project already has, such as `CONTRIBUTING.md`, a code style guide, or an existing `CLAUDE.md` / `AGENTS.md`, and follows them. It never overwrites them. Its own style rules only fill the gaps a project leaves open.
 
 ## Install
@@ -31,16 +31,17 @@ This adds the foifi rules to `AGENTS.md` as one marked block, links your existin
 
 ## Workflow
 
-1. **Plan** — use Claude Code's plan mode (shift+tab). Plans include a diagram where it helps.
+1. **Plan** — run `/5:plan`. It asks you one question at a time, then writes what to build and why. Claude Code's plan mode (shift+tab) works too.
 2. **Approve** — Claude runs `/5:implement` on its own: the session implements the plan itself and runs build and tests.
 3. **Review** — runs automatically after the implementation: correctness, security, your standards, and — for install, update, and ordering changes — the flows across files. Claude fixes every clear finding itself and asks you only about real decisions, one question at a time.
 
-On Codex, start with `$5-plan`; the rest is the same.
+On Codex, use `$5-*` skills instead of `/5:*` commands. The rest is the same.
 
 ## Commands
 
 | Command | Purpose |
 |---------|---------|
+| `/5:plan [name\|ticket]` | Plan a feature through an interview, or refine a plan |
 | `/5:implement [plan]` | Implement a plan (runs automatically after approval) |
 | `/5:review [low\|medium\|high\|max]` | Review any change on its own |
 | `/5:address-review-findings [--interactive]` | Address saved review findings again; `--interactive` asks about each one |

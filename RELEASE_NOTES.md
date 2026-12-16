@@ -1,5 +1,59 @@
 # Release Notes
 
+## v3.4.0
+
+**Release Date:** 2026-12-16
+
+### /5:plan Interviews You Before Planning
+
+`/5:plan` is back, now for Claude Code and Codex. It explores the code, then asks you one question at a time until you both understand the feature the same way. The plan says what to build and why. `/5:implement` decides how.
+
+`/5:implement` now runs as one flow in the session, without the multi-agent workflow. The advisor mode is gone.
+
+**What's New**
+- **`/5:plan`**: asks one question at a time, each with a recommended answer. It writes the plan to `.5/planning/{name}.md` with the sections Goal, Requirements, Decisions, Out of scope, Context and Open questions.
+- **Plan the approach in plan mode**: on Claude Code, `/5:plan` can hand the approved plan to native plan mode. That suits large or risky changes. `/5:implement` still checks the result against the requirements.
+- **Refine a plan**: `/5:plan {name}` or `/5:plan {path}` starts from the existing plan and asks only about what changes.
+
+**Improvements**
+- **`/5:implement`** runs one flow on both runtimes. The session implements the plan, runs build and tests, and checks itself against the plan. Review, fixes and the standards pass still run on their own.
+- **Requirements count**: `/5:implement` checks a plan's requirements as well as its acceptance criteria.
+- **Softer AGENTS.md rules**: the template is shorter, and its hard rules are now heuristics with a short reason.
+- **`/5:review` in a run**: it continues the running `/5:implement` and no longer starts it again. The handoff file survives a compacted context.
+
+**Bug Fixes**
+- **Overwrite protection**: `/5:plan` asks before it overwrites an existing plan with the same name.
+- **Plan mode already on**: `/5:plan` asks you to leave plan mode first, because plan mode blocks the write.
+- **Refined plans outside `.5/planning/`**: the hand-off uses the plan path, so `/5:implement` finds them.
+- **Ticket content**: `/5:plan` confirms the fetched ticket content with you before it plans.
+
+**Breaking Changes**
+- None need action after upgrading. Upgrades remove the installed multi-agent workflow files, and the `advisor` key in `.5/config.json` is ignored.
+
+**Affected files:**
+- `src/commands/5/plan.md` (new)
+- `src/codex-commands/plan.md` (removed)
+- `src/workflows/5-implement.js` (removed)
+- `src/agents/step-executor-agent.md` (removed)
+- `src/agents/step-orchestrator-agent.md` (removed)
+- `src/agents/verification-agent.md` (removed)
+- `src/commands/5/implement.md` (modified)
+- `src/commands/5/review.md` (modified)
+- `src/commands/5/address-review-findings.md` (modified)
+- `src/commands/5/configure.md` (modified)
+- `src/templates/AGENTS.md` (modified)
+- `src/skills/configure-agents-md/SKILL.md` (modified)
+- `src/references/configure-tables.md` (modified)
+- `bin/install.js` (modified)
+- `bin/sync-agents.cjs` (modified)
+- `AGENTS.md` (modified)
+- `README.md` (modified)
+- `docs/workflow-guide.md` (modified)
+- `test/verify-install-js.sh` (modified)
+- `test/test-update-system.sh` (modified)
+
+---
+
 ## v3.3.1
 
 **Release Date:** 2026-11-30

@@ -10,7 +10,7 @@ Install foifi in a project and it sets up Claude Code (or Codex) for you, so you
 
 Two rules keep foifi honest:
 
-- **Stay lean.** What Claude Code already does well — code review, exploring the code — foifi uses as it is. foifi adds only the glue: conventions, durable artifacts, and checks. It never runs a parallel process that competes with the native one.
+- **Stay lean.** What Claude Code already does well — code review, exploring the code — foifi uses as it is. foifi adds only the glue: conventions, durable artifacts, and checks. `/5:plan` adds the interview before planning, and native plan mode can still plan the approach.
 - **Your standards win.** foifi reads the standards a project already has, such as `CONTRIBUTING.md`, a code style guide, or an existing `CLAUDE.md` / `AGENTS.md`, and follows them. It never overwrites them. Its own style rules only fill the gaps a project leaves open.
 
 ## Install

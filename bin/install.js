@@ -390,7 +390,7 @@ const LEGACY_REMOVED_FILES = [
   'skills/configure-skills',
   'hooks/config-guard.js',
   'templates/workflow/FIX-PLAN.md',
-  // Plans use no template file; /5:plan and plan mode shape them
+  // Plans use no template file. /5:plan and plan mode shape them.
   'templates/workflow/PLAN.md',
   'templates/workflow/PLAN-COMPACT.md',
   'templates/workflow/REVIEW-SUMMARY.md',
@@ -1003,7 +1003,7 @@ function checkExistingInstallation(targetPath) {
     const legacyMarkerFile = path.join(targetPath, 'skills', '5-plan-feature', 'SKILL.md');
     return fs.existsSync(markerFile) || fs.existsSync(legacyMarkerFile);
   }
-  // plan-feature.md marks installs from before v2
+  // implement.md and plan.md mark a current install. plan-feature.md marks an install from before v2.
   return ['implement.md', 'plan.md', 'plan-feature.md']
     .some(file => fs.existsSync(path.join(targetPath, 'commands', '5', file)));
 }
@@ -1025,7 +1025,7 @@ function showCommandsHelp(isGlobal) {
   } else {
     log.info('Available commands:');
     log.info('  /5:plan                      - Create or refine a plan (native plan mode works too)');
-    log.info('  /5:implement                - Execute implementation + verification');
+    log.info('  /5:implement                 - Execute implementation + verification');
     log.info('  /5:review                    - Code and standards review');
     log.info('  /5:lean-check                - Check a diff for scope drift/over-engineering');
     log.info('  /5:address-review-findings   - Decide on review findings, apply the fixes');

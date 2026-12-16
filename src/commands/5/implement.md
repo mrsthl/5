@@ -21,7 +21,7 @@ Find the plan:
 
 Plans have no fixed shape. The feature name is the plan's `feature` frontmatter field when it has one, otherwise the file name without `.md`.
 
-Read the plan and `.5/config.json` if it exists. Nothing is persisted between runs. A rerun starts over, and work that is already done shows in the files.
+Read the plan and `.5/config.json` if it exists. When the plan starts with `Builds on {path}.`, read that file too. It comes from `/5:plan` and holds the requirements. Its sections count as part of the plan, and its feature name is the run's feature name. Nothing is persisted between runs. A rerun starts over, and work that is already done shows in the files.
 
 Collect the standards once for this run:
 
@@ -51,10 +51,10 @@ Subagents are optional. Use them when parts of the plan are clearly independent 
 ## Step 4: Check
 
 1. Run the configured build and test commands once. Fix what this run broke. A failure the baseline already had is pre-existing and only goes into the report.
-2. Check completeness. Every part of the plan is built, and each acceptance criterion the plan states is met.
+2. Check completeness. Every part of the plan is built, and each requirement or acceptance criterion the plan states is met.
 3. Check scope with `git status --short`, `git diff HEAD` and the full contents of untracked files, since `git diff HEAD` leaves those out. Drift is a changed file that is not a planned target, its test, a needed import site or a file a repository standard requires. Drift is also a dependency the plan does not require, work the plan rules out or defers, and abstraction or configurability the plan does not ask for.
 
-Step 4 passes when build and test are green or fail only where the baseline already failed, every part of the plan is built, and every acceptance criterion is met. Otherwise it fails. A failed Step 4 blocks the commit in Step 6, because a half-built change should not be committed as done. When build or test cannot run here, Step 4 rests on reading the code, and the report says so.
+Step 4 passes when build and test are green or fail only where the baseline already failed, every part of the plan is built, and every requirement and acceptance criterion is met. Otherwise it fails. A failed Step 4 blocks the commit in Step 6, because a half-built change should not be committed as done. When build or test cannot run here, Step 4 rests on reading the code, and the report says so.
 
 Drift does not fail the run. It goes into the report.
 
@@ -84,7 +84,7 @@ When a review fix left build, tests, e2e or lint failing, do not commit. Report 
 Keep it short. One line each:
 
 - **Status:** completed or failed. When it failed, name the issues and suggest rerunning `/5:implement {feature-name}` after fixing them.
-- **Verification:** the build and test result, pre-existing failures and unmet acceptance criteria.
+- **Verification:** the build and test result, pre-existing failures and unmet requirements or acceptance criteria.
 - **Review:** the findings count for the bug round and the standards round, how many were fixed without asking, how many you asked about, and every failed fix.
 - **Not verified locally:** the line from Step 2, when build or test could not run here.
 - **Scope:** the drift from Step 4. Suggest `/5:lean-check {feature-name}` when there is any.

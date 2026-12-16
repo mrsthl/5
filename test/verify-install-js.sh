@@ -289,7 +289,7 @@ function verifyPlanModeContract() {
     },
     {
       label: 'plan command asks one question at a time, writes to .5/planning and offers /5:implement',
-      ok: planCommand.includes('.5/planning/{name}.md') && planCommand.includes('/5:implement {name}') && planCommand.includes('Ask one question at a time with `AskUserQuestion`') && !planCommand.includes('EnterPlanMode')
+      ok: planCommand.includes('.5/planning/{name}.md') && planCommand.includes('/5:implement {name}') && planCommand.includes('Ask one question at a time with `AskUserQuestion`') && planCommand.includes('only when the `EnterPlanMode` tool is available')
     },
     {
       label: 'the plan file is the only planning artifact',

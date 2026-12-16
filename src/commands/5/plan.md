@@ -1,7 +1,7 @@
 ---
 name: 5:plan
 description: Plans a feature through an interview, one question at a time, and writes what to build and why to .5/planning/. Then offers to start /5:implement. Re-run with an existing feature name or plan path to refine that plan. Does not plan implementation steps and does not change code.
-allowed-tools: Bash, Read, Write, Glob, Grep, Agent, AskUserQuestion
+allowed-tools: Bash, Read, Write, Glob, Grep, Agent, AskUserQuestion, EnterPlanMode
 user-invocable: true
 argument-hint: [feature-name-or-plan-path-or-ticket-id-or-description]
 ---
@@ -113,9 +113,12 @@ What is still undecided. Write "None" if everything is settled.
 Show the full plan to the user. Name the open questions, if there are any. Then ask one question with `AskUserQuestion`:
 
 - **Save and start `/5:implement` (Recommended)**: write the plan, then run `/5:implement {name}`.
+- **Save and plan the approach in plan mode**: offer this only when the `EnterPlanMode` tool is available. It suits large or risky changes, where the user wants to approve how before any code is written.
 - **Save only**: write the plan and stop.
 - **Change something**: ask what to change, update the draft, and show it again.
 
 Write the plan to `.5/planning/{name}.md`. In refine mode, overwrite the plan you refined.
 
 With "Save only", end with the plan path and the command `/5:implement {name}`.
+
+With "Save and plan the approach in plan mode", call `EnterPlanMode`. In plan mode, plan how to build `.5/planning/{name}.md`. Its requirements and decisions stay as they are. If the approach shows that one of them does not work, ask the user and update the plan file after plan mode ends. After the user approves the approach, run `/5:implement {name}`, not the path of the plan mode file. That way `/5:implement` checks the result against the requirements. The approved approach is already in this conversation.

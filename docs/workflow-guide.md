@@ -32,7 +32,7 @@ The plan says what to build and why, not how. It has these sections: Goal, Requi
 .5/planning/{feature-name}.md
 ```
 
-At the end, `/5:plan` shows the plan and asks whether to save it and start `/5:implement`, save it only, or change something.
+At the end, `/5:plan` shows the plan and asks whether to save it and start `/5:implement`, save it only, or change something. On Claude Code it also offers to plan the approach in plan mode first. That suits large or risky changes, where you want to approve how before any code is written. After you approve the approach, `/5:implement` still checks the result against the `/5:plan` file.
 
 On Claude Code, native plan mode (shift+tab) works too. The "Planning" section of the generated `AGENTS.md` shapes that plan, and plan mode saves it in `.5/planning/`. Approving it means you want it built: Claude runs `/5:implement {plan-path}` right away.
 
